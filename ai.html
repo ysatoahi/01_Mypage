@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT &amp; AI活用 | 吉島 哲</title>
+<meta name="description" content="産業医・社会保険労務士 吉島哲による、Claude Codeなど生成AIの労働安全衛生・労務管理への活用について">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue-950:#0e2b52;
+    --blue-900:#123564;
+    --blue-800:#1a4a8a;
+    --blue-700:#215aa8;
+    --accent-500:#2f7bf6;
+    --accent-400:#5b9cf8;
+    --accent-100:#eaf3ff;
+    --ivory:#f6faff;
+    --ivory-dim:#dfeaf7;
+    --ink:#1c1c1c;
+    --line:rgba(47,123,246,0.35);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--ivory);
+    color:var(--ink);
+    font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    font-weight:300;
+    line-height:1.9;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .en{ font-family:"Cormorant Garamond","Times New Roman",serif; }
+  a{ color:inherit; text-decoration:none; }
+
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:1; opacity:0.05; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- page header ---------- */
+  header.page-hero{
+    position:relative;
+    background:
+      radial-gradient(circle at 82% 12%, rgba(91,156,248,0.22), transparent 45%),
+      linear-gradient(160deg, var(--blue-950) 0%, var(--blue-900) 55%, var(--blue-800) 100%);
+    color:var(--ivory);
+    overflow:hidden;
+  }
+
+  header.page-hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:0.16;
+  }
+
+  header.page-hero::after{
+    content:"";
+    position:absolute;
+    width:420px; height:420px;
+    right:-140px; top:-180px;
+    border:1px solid var(--line);
+    border-radius:50%;
+  }
+
+  .page-hero-inner{
+    position:relative; z-index:2;
+    max-width:880px;
+    margin:0 auto;
+    padding:40px 32px clamp(64px,9vw,96px);
+  }
+
+  .back{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-size:13px;
+    letter-spacing:0.12em;
+    color:var(--ivory-dim);
+    padding:6px 0;
+    border-bottom:1px solid transparent;
+    transition:color .2s ease, border-color .2s ease;
+  }
+  .back:hover{ color:var(--accent-100); border-color:var(--accent-400); }
+
+  .page-hero .eyebrow{
+    margin-top:clamp(48px,8vw,80px);
+    font-family:"Cormorant Garamond",serif;
+    letter-spacing:0.42em;
+    text-transform:uppercase;
+    font-size:13px;
+    color:var(--accent-400);
+  }
+
+  .page-hero h1{
+    margin-top:14px;
+    font-family:"Shippori Mincho",serif;
+    font-weight:600;
+    font-size:clamp(32px,5.4vw,54px);
+    line-height:1.3;
+    letter-spacing:0.06em;
+  }
+
+  .page-hero .lead{
+    margin-top:24px;
+    max-width:640px;
+    font-size:15.5px;
+    color:var(--ivory-dim);
+  }
+
+  /* ---------- sections ---------- */
+  main{ position:relative; z-index:2; }
+
+  section{ padding:clamp(64px,10vw,104px) 32px; }
+  section.alt{ background:#eef5ff; }
+
+  .section-inner{ max-width:880px; margin:0 auto; }
+
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:20px;
+    margin-bottom:clamp(32px,5vw,48px);
+  }
+  .section-head .num{
+    font-family:"Cormorant Garamond",serif;
+    font-style:italic;
+    font-size:20px;
+    color:var(--accent-500);
+  }
+  .section-head h2{
+    font-family:"Shippori Mincho",serif;
+    font-weight:600;
+    font-size:clamp(22px,3vw,32px);
+    letter-spacing:0.08em;
+    color:var(--blue-900);
+  }
+  .section-head .rule{
+    flex:1;
+    height:1px;
+    background:linear-gradient(90deg, var(--accent-500), transparent);
+  }
+
+  .prose p{
+    font-size:16px;
+    color:#3a3a3a;
+    max-width:680px;
+  }
+  .prose p + p{ margin-top:20px; }
+
+  /* ---------- tools ---------- */
+  .tools{
+    margin-top:44px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .tool{
+    background:var(--ivory);
+    padding:28px 22px;
+  }
+  .tool .tag{
+    font-family:"Cormorant Garamond",serif;
+    font-size:12px;
+    letter-spacing:0.24em;
+    text-transform:uppercase;
+    color:var(--accent-500);
+  }
+  .tool h3{
+    margin-top:8px;
+    font-family:"Shippori Mincho",serif;
+    font-size:19px;
+    font-weight:600;
+    color:var(--blue-900);
+    letter-spacing:0.04em;
+  }
+  .tool p{
+    margin-top:10px;
+    font-size:14px;
+    color:#4a4a4a;
+    line-height:1.8;
+  }
+
+  /* ---------- use cases ---------- */
+  .cases{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:24px;
+  }
+  .case{
+    position:relative;
+    background:#fff;
+    border:1px solid var(--line);
+    padding:30px 28px 28px;
+  }
+  .case::before{
+    content:"";
+    position:absolute;
+    left:-1px; top:-1px;
+    width:44px; height:3px;
+    background:var(--accent-500);
+  }
+  .case .idx{
+    font-family:"Cormorant Garamond",serif;
+    font-style:italic;
+    font-size:18px;
+    color:var(--accent-500);
+  }
+  .case h3{
+    margin-top:4px;
+    font-family:"Shippori Mincho",serif;
+    font-size:18.5px;
+    font-weight:600;
+    color:var(--blue-900);
+    letter-spacing:0.04em;
+    line-height:1.6;
+  }
+  .case p{
+    margin-top:12px;
+    font-size:14.5px;
+    color:#444;
+    line-height:1.85;
+  }
+  .case ul{
+    margin-top:14px;
+    list-style:none;
+    font-size:13.5px;
+    color:#3a3a3a;
+  }
+  .case li{
+    position:relative;
+    padding-left:18px;
+    line-height:1.8;
+  }
+  .case li + li{ margin-top:4px; }
+  .case li::before{
+    content:"";
+    position:absolute;
+    left:2px; top:0.8em;
+    width:7px; height:1px;
+    background:var(--accent-500);
+  }
+
+  /* ---------- workflow ---------- */
+  .flow{
+    list-style:none;
+    counter-reset:step;
+    border-left:1px solid var(--line);
+    margin-left:10px;
+  }
+  .flow li{
+    counter-increment:step;
+    position:relative;
+    padding:0 0 30px 34px;
+  }
+  .flow li:last-child{ padding-bottom:0; }
+  .flow li::before{
+    content:"";
+    position:absolute;
+    left:-6px; top:9px;
+    width:11px; height:11px;
+    border-radius:50%;
+    background:var(--ivory);
+    border:2px solid var(--accent-500);
+  }
+  section.alt .flow li::before{ background:#eef5ff; }
+  .flow .step{
+    font-family:"Cormorant Garamond",serif;
+    font-size:12px;
+    letter-spacing:0.24em;
+    text-transform:uppercase;
+    color:var(--accent-500);
+  }
+  .flow .step::after{ content:" " counter(step, decimal-leading-zero); }
+  .flow h3{
+    font-family:"Shippori Mincho",serif;
+    font-size:17.5px;
+    font-weight:600;
+    color:var(--blue-900);
+    letter-spacing:0.04em;
+  }
+  .flow p{
+    margin-top:6px;
+    font-size:14.5px;
+    color:#444;
+    max-width:640px;
+  }
+
+  /* ---------- policy ---------- */
+  #policy{
+    background:var(--blue-900);
+    color:var(--ivory);
+    position:relative;
+  }
+  #policy::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:0.1;
+  }
+  #policy .section-inner{ position:relative; z-index:2; }
+  #policy .section-head h2{ color:var(--ivory); }
+
+  .policy-list{
+    list-style:none;
+    display:grid;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .policy-list li{
+    background:var(--blue-900);
+    padding:24px 26px;
+    display:grid;
+    grid-template-columns:150px 1fr;
+    gap:20px;
+    align-items:baseline;
+  }
+  .policy-list .k{
+    font-family:"Shippori Mincho",serif;
+    font-size:16px;
+    font-weight:600;
+    color:var(--accent-100);
+    letter-spacing:0.06em;
+  }
+  .policy-list .v{
+    font-size:14.5px;
+    color:var(--ivory-dim);
+    line-height:1.85;
+  }
+
+  /* ---------- closing ---------- */
+  .closing{
+    text-align:center;
+  }
+  .closing p{
+    margin:0 auto;
+    max-width:620px;
+    font-size:15.5px;
+    color:#3a3a3a;
+  }
+  .btn{
+    display:inline-block;
+    margin-top:36px;
+    padding:14px 34px;
+    border:1px solid var(--accent-500);
+    color:var(--blue-900);
+    font-size:14px;
+    letter-spacing:0.14em;
+    transition:background .25s ease, color .25s ease;
+  }
+  .btn:hover{ background:var(--accent-500); color:#fff; }
+
+  footer{
+    background:var(--blue-950);
+    color:var(--ivory-dim);
+    text-align:center;
+    padding:32px 20px;
+    font-size:12px;
+    letter-spacing:0.08em;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:760px){
+    .tools{ grid-template-columns:1fr; }
+    .cases{ grid-template-columns:1fr; }
+    .policy-list li{ grid-template-columns:1fr; gap:6px; }
+  }
+  @media (max-width:480px){
+    section{ padding:56px 20px; }
+    .page-hero-inner{ padding:28px 20px 56px; }
+    .page-hero .eyebrow{ letter-spacing:0.24em; font-size:11px; }
+    .case{ padding:26px 22px 24px; }
+    .policy-list li{ padding:20px; }
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .9s ease, transform .9s ease;
+  }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<header class="page-hero">
+  <div class="page-hero-inner">
+    <a class="back" href="index.html">← プロフィールへ戻る</a>
+    <p class="eyebrow en">04 — IT &amp; AI</p>
+    <h1>IT &amp; AI活用</h1>
+    <p class="lead">エンジニア・医師・社会保険労務士という複数の視点から、Claude Codeをはじめとする生成AIを「調べる・書く・作る」ための道具として、労働安全衛生と労務管理の実務に取り入れています。</p>
+  </div>
+</header>
+
+<main>
+
+  <section id="approach">
+    <div class="section-inner reveal">
+      <div class="section-head">
+        <span class="num en">01</span>
+        <h2>基本的な考え方</h2>
+        <span class="rule"></span>
+      </div>
+      <div class="prose">
+        <p>産業保健や労務管理の現場には、法令の確認、規程や資料の作成、データの集計など、専門性は高いものの定型的な作業が数多くあります。こうした作業をAIに任せることで、面談や職場巡視、事業者との対話など、人にしかできない仕事により多くの時間を使えるようにすることが目標です。</p>
+        <p>一方で、健康情報や個人情報を扱う分野だからこそ、AIの出力を鵜呑みにせず、最終的な判断は専門職として自分が責任を持つことを大切にしています。</p>
+      </div>
+
+      <div class="tools">
+        <div class="tool">
+          <div class="tag en">Coding Agent</div>
+          <h3>Claude Code</h3>
+          <p>対話しながらWebページや業務ツール、データ処理のスクリプトを作成。このプロフィールサイトもClaude Codeで制作しています。</p>
+        </div>
+        <div class="tool">
+          <div class="tag en">Assistant</div>
+          <h3>生成AIチャット</h3>
+          <p>法令・ガイドラインの整理、文書の下書き、資料構成の検討など、考えをまとめる壁打ち相手として活用しています。</p>
+        </div>
+        <div class="tool">
+          <div class="tag en">Automation</div>
+          <h3>業務の自動化</h3>
+          <p>Excel・Pythonなどと組み合わせ、集計や書類作成といった繰り返し作業を仕組み化しています。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cases" class="alt">
+    <div class="section-inner reveal">
+      <div class="section-head">
+        <span class="num en">02</span>
+        <h2>主な活用シーン</h2>
+        <span class="rule"></span>
+      </div>
+
+      <div class="cases">
+        <article class="case">
+          <div class="idx en">i.</div>
+          <h3>Claude Codeによる<br>ツール・Webページ制作</h3>
+          <p>プログラミングの専門家でなくても、やりたいことを日本語で伝えるだけで、動くツールを形にできます。</p>
+          <ul>
+            <li>名刺代わりのプロフィールサイト（本サイト）</li>
+            <li>健診結果や勤怠データを集計する小さなツール</li>
+            <li>定型書類を自動で作成するスクリプト</li>
+          </ul>
+        </article>
+
+        <article class="case">
+          <div class="idx en">ii.</div>
+          <h3>規程・文書作成の<br>下書き</h3>
+          <p>たたき台づくりをAIに任せ、専門家として内容を精査・修正することで、作成時間を大きく短縮しています。</p>
+          <ul>
+            <li>就業規則・社内規程の改定案</li>
+            <li>衛生委員会の議題案・議事録の整理</li>
+            <li>従業員向けのお知らせ・説明文書</li>
+          </ul>
+        </article>
+
+        <article class="case">
+          <div class="idx en">iii.</div>
+          <h3>法令・ガイドラインの<br>調査と整理</h3>
+          <p>法改正や行政通達のポイントを要約・比較し、事業場ごとに必要な対応を整理する際の出発点として使っています。</p>
+          <ul>
+            <li>法改正の要点と実務上の影響の整理</li>
+            <li>複数のガイドラインの比較表作成</li>
+            <li>根拠条文は必ず原典で確認</li>
+          </ul>
+        </article>
+
+        <article class="case">
+          <div class="idx en">iv.</div>
+          <h3>データ分析と<br>見える化</h3>
+          <p>匿名化・集計済みのデータを用いて、職場の傾向をわかりやすいグラフや資料にまとめています。</p>
+          <ul>
+            <li>健康診断・ストレスチェックの集団分析</li>
+            <li>長時間労働の状況の可視化</li>
+            <li>衛生委員会向けの報告資料</li>
+          </ul>
+        </article>
+
+        <article class="case">
+          <div class="idx en">v.</div>
+          <h3>研修・教育資料の<br>作成</h3>
+          <p>受講者に合わせた構成案や図解、確認テストの作成をAIと一緒に行い、伝わりやすい教材づくりに取り組んでいます。</p>
+          <ul>
+            <li>メンタルヘルス・ハラスメント研修</li>
+            <li>安全衛生教育の資料・スライド</li>
+            <li>理解度確認のための小テスト</li>
+          </ul>
+        </article>
+
+        <article class="case">
+          <div class="idx en">vi.</div>
+          <h3>継続的な<br>学習と検証</h3>
+          <p>AIは日々進化しています。新しいツールや機能を自ら試し、実務で本当に役立つ使い方を検証し続けています。</p>
+          <ul>
+            <li>新しいAIツール・機能の試用</li>
+            <li>出力の正確性・限界の検証</li>
+            <li>産業保健・労務分野での活用法の研究</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow">
+    <div class="section-inner reveal">
+      <div class="section-head">
+        <span class="num en">03</span>
+        <h2>Claude Codeでの進め方</h2>
+        <span class="rule"></span>
+      </div>
+
+      <ol class="flow">
+        <li>
+          <span class="step en">Step</span>
+          <h3>目的を日本語で伝える</h3>
+          <p>「名刺代わりのサイトを作りたい」「健診データを部署別に集計したい」など、やりたいことと条件を文章で指示します。</p>
+        </li>
+        <li>
+          <span class="step en">Step</span>
+          <h3>AIが作成・実行する</h3>
+          <p>Claude Codeがファイルの作成やプログラムの実行までを担い、たたき台を素早く形にします。</p>
+        </li>
+        <li>
+          <span class="step en">Step</span>
+          <h3>確認して修正を重ねる</h3>
+          <p>出来上がったものを自分の目で確認し、「ここを変えたい」と対話で調整。エンジニア時代の改善サイクルと同じ考え方です。</p>
+        </li>
+        <li>
+          <span class="step en">Step</span>
+          <h3>専門家として仕上げる</h3>
+          <p>法令や医学的な内容は原典に当たって検証し、責任を持てる形に仕上げてから実務に使います。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="policy">
+    <div class="section-inner reveal">
+      <div class="section-head">
+        <span class="num en">04</span>
+        <h2>AI活用にあたっての方針</h2>
+        <span class="rule"></span>
+      </div>
+
+      <ul class="policy-list">
+        <li>
+          <span class="k">個人情報の保護</span>
+          <span class="v">健康情報や個人を特定できる情報はAIに入力しません。分析には匿名化・集計済みのデータのみを使用します。</span>
+        </li>
+        <li>
+          <span class="k">最終判断は人が</span>
+          <span class="v">就業上の措置や労務上の判断など、専門的な判断は医師・社会保険労務士として自ら行います。</span>
+        </li>
+        <li>
+          <span class="k">根拠の確認</span>
+          <span class="v">AIの出力には誤りが含まれる可能性があるため、法令・通達・医学的知見は必ず原典で確認します。</span>
+        </li>
+        <li>
+          <span class="k">透明性</span>
+          <span class="v">AIを活用して作成した成果物については、必要に応じてその旨をお伝えします。</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="closing">
+    <div class="section-inner closing reveal">
+      <p>中小企業の皆さまが、限られた人員でも無理なく産業保健と労務管理に取り組めるよう、IT・AIの活用方法についてもご相談をお受けしています。お気軽にお問い合わせください。</p>
+      <a class="btn" href="index.html#contact">連絡先を見る</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span class="en">&copy; 2026 Satoshi Yoshijima — Office Yoshijima</span>
+</footer>
+
+<script>
+  const items = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  items.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>

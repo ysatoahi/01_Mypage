@@ -266,6 +266,23 @@
     font-weight:500;
   }
 
+  .pillar-link{
+    display:block;
+    position:relative;
+    transition:background .25s ease;
+  }
+
+  .pillar-link .more{
+    margin-top:8px;
+    font-size:12px;
+    letter-spacing:0.14em;
+    color:var(--accent-500);
+    transition:transform .25s ease;
+  }
+
+  .pillar-link:hover{ background:var(--accent-100); }
+  .pillar-link:hover .more{ transform:translateX(4px); }
+
   /* ---------- contact ---------- */
   #contact{
     background:var(--blue-900);
@@ -475,10 +492,11 @@
           <div class="mark en">03</div>
           <div class="label">労務 / 社会保険</div>
         </div>
-        <div class="pillar">
+        <a class="pillar pillar-link" href="ai.html">
           <div class="mark en">04</div>
           <div class="label">IT &amp; AI活用</div>
-        </div>
+          <div class="more en">View more →</div>
+        </a>
       </div>
     </div>
   </section>
